@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"net/url"
 	"os/exec"
 	"path"
 	"regexp"
@@ -423,23 +422,6 @@ func writeM3U(w io.Writer, groups []string) (err error) {
 				groupLimitSkipped++
 				fmt.Printf("[M3U DEBUG] Group limit: id=%q name=%q group=%q expected=%d deactivated=%d allowed=%d emitted=%d\n", channel.XEPG, channel.XName, group, expected, deactivatedPerGroup[group], allowed, emittedGroupCount[group])
 				continue
-			}
-		}
-
-		// Disabling so not to rewrite stream to https domain when disable stream from https set
-		if Settings.ForceHttps && Settings.HttpsThreadfinDomain != "" && Settings.ExcludeStreamHttps == false {
-			u, err := url.Parse(channel.URL)
-			if err == nil {
-				u.Scheme = "https"
-				host_split := strings.Split(u.Host, ":")
-				if len(host_split) > 0 {
-					u.Host = host_split[0]
-				}
-				if u.RawQuery != "" {
-					channel.URL = fmt.Sprintf("https://%s:%d%s?%s", u.Host, Settings.HttpsPort, u.Path, u.RawQuery)
-				} else {
-					channel.URL = fmt.Sprintf("https://%s:%d%s", u.Host, Settings.HttpsPort, u.Path)
-				}
 			}
 		}
 
